@@ -70,7 +70,11 @@ async function Scooter({
       availability:
         variant.availability === "out_of_stock"
           ? "https://schema.org/OutOfStock"
-          : "https://schema.org/InStock",
+          : variant.availability === "limited"
+            ? "https://schema.org/LimitedAvailability"
+            : variant.availability === "on_order"
+              ? "https://schema.org/PreOrder"
+              : "https://schema.org/InStock",
       url: `${getSiteUrl()}/scooters/${scooter.slug}`,
     })),
   };

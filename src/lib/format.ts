@@ -59,9 +59,24 @@ export function safeMapsEmbed(value: string | null | undefined) {
   return allowed ? url : null;
 }
 
+function relativeLuminance(hex: string) {
+  const channels = hex.slice(1).match(/.{2}/g);
+  if (!channels) return null;
+  const [red, green, blue] = channels.map((channel) => {
+    const value = Number.parseInt(channel, 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+export function hasReadableContrastOnWhite(value: string | null | undefined) {
+  if (!value || !/^#[0-9a-fA-F]{6}$/.test(value)) return false;
+  const luminance = relativeLuminance(value);
+  return luminance !== null && 1.05 / (luminance + 0.05) >= 4.5;
+}
+
 export function safeColor(value: string | null | undefined, fallback: string) {
-  if (value && /^#[0-9a-fA-F]{6}$/.test(value)) return value;
-  return fallback;
+  return hasReadableContrastOnWhite(value) ? value! : fallback;
 }
 
 export function safeAccent(value: string | null | undefined) {

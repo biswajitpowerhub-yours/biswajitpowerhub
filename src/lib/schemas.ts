@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { hasReadableContrastOnWhite } from "@/lib/format";
 
 export type ActionResult = { ok: true } | { ok: false; message: string };
 
@@ -182,7 +183,11 @@ const socialSchema = z.object({
 });
 
 const hexColor = (example: string) =>
-  z.string().trim().regex(/^#[0-9A-Fa-f]{6}$/, `Enter a colour such as ${example}.`);
+  z
+    .string()
+    .trim()
+    .regex(/^#[0-9A-Fa-f]{6}$/, `Enter a colour such as ${example}.`)
+    .refine(hasReadableContrastOnWhite, "Choose a darker colour so white text stays readable.");
 
 const textLines = (max: number, count: number) =>
   z

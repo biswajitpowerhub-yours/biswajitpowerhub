@@ -15,7 +15,7 @@ export function PageShell({
 }) {
   return (
     <>
-      <section className="bg-[color-mix(in_oklch,var(--primary),black_34%)] text-white">
+      <section className="brand-gradient text-white">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14">
           {eyebrow ? <p className="text-sm font-medium text-white/70">{eyebrow}</p> : null}
           <h1 className="max-w-3xl text-3xl font-semibold tracking-tight text-balance md:text-4xl">

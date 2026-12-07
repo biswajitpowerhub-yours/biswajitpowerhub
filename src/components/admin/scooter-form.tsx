@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useFieldArray, useForm } from "react-hook-form";
+import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { saveScooter } from "@/features/scooters/actions";
 import { Field, FormError, selectClass } from "@/components/admin/ui";
 import { Button } from "@/components/ui/button";
@@ -27,7 +27,7 @@ export function ScooterForm({ id, initial }: { id?: string; initial?: ScooterInp
   const [colour, setColour] = useState("");
   const form = useForm<ScooterInput>({ defaultValues: initial ?? empty });
   const specs = useFieldArray({ control: form.control, name: "specifications" });
-  const colours = form.watch("colours");
+  const colours = useWatch({ control: form.control, name: "colours" }) ?? [];
 
   return (
     <form

@@ -10,40 +10,6 @@ import {
   type OfferInput,
 } from "@/lib/schemas";
 
-async function replaceLinks(
-  supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"],
-  offerId: string,
-  input: OfferInput,
-) {
-  const { error: scooterDeleteError } = await supabase
-    .from("offer_scooters")
-    .delete()
-    .eq("offer_id", offerId);
-  const { error: variantDeleteError } = await supabase
-    .from("offer_variants")
-    .delete()
-    .eq("offer_id", offerId);
-  if (scooterDeleteError || variantDeleteError) {
-    return "Could not update where this offer applies.";
-  }
-
-  if (input.scope === "models" && input.scooterIds.length > 0) {
-    const { error } = await supabase.from("offer_scooters").insert(
-      input.scooterIds.map((scooterId) => ({ offer_id: offerId, scooter_id: scooterId })),
-    );
-    if (error) return "Could not attach the selected models.";
-  }
-
-  if (input.scope === "variants" && input.variantIds.length > 0) {
-    const { error } = await supabase.from("offer_variants").insert(
-      input.variantIds.map((variantId) => ({ offer_id: offerId, variant_id: variantId })),
-    );
-    if (error) return "Could not attach the selected variants.";
-  }
-
-  return null;
-}
-
 export async function saveOffer(
   id: string | null,
   input: OfferInput,
@@ -52,34 +18,22 @@ export async function saveOffer(
   const parsed = offerSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: firstIssue(parsed.error) };
 
-  const payload = {
-    name: parsed.data.name,
-    discount_type: parsed.data.discountType,
-    discount_value: parsed.data.discountValue,
-    scope: parsed.data.scope,
-    starts_at: parsed.data.startsAt,
-    ends_at: parsed.data.endsAt,
-    is_enabled: parsed.data.isEnabled,
-  };
+  const { data: offerId, error } = await supabase.rpc("save_offer_with_links", {
+    p_offer_id: id,
+    p_name: parsed.data.name,
+    p_discount_type: parsed.data.discountType,
+    p_discount_value: parsed.data.discountValue,
+    p_scope: parsed.data.scope,
+    p_starts_at: parsed.data.startsAt,
+    p_ends_at: parsed.data.endsAt,
+    p_is_enabled: parsed.data.isEnabled,
+    p_scooter_ids: parsed.data.scooterIds,
+    p_variant_ids: parsed.data.variantIds,
+  });
 
-  let offerId = id;
-  if (!offerId) {
-    const { data, error } = await supabase
-      .from("offers")
-      .insert(payload)
-      .select("id")
-      .single();
-    if (error || !data) return { ok: false, message: "Could not save this offer." };
-    offerId = data.id;
-  } else {
-    const { error } = await supabase.from("offers").update(payload).eq("id", offerId);
-    if (error) return { ok: false, message: "Could not save this offer." };
+  if (error || typeof offerId !== "string") {
+    return { ok: false, message: "Could not save this offer. Please try again." };
   }
-
-  if (!offerId) return { ok: false, message: "Could not save this offer." };
-
-  const linkError = await replaceLinks(supabase, offerId, parsed.data);
-  if (linkError) return { ok: false, message: linkError };
 
   invalidatePublicContent();
   redirect(`/admin/offers/${offerId}?saved=1`);

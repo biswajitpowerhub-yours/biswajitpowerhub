@@ -28,7 +28,7 @@ export function SiteHeader({ showroom }: { showroom: Showroom }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-white pt-[env(safe-area-inset-top)]">
+    <header className="sticky top-0 z-30 border-b border-border bg-white/95 pt-[env(safe-area-inset-top)] shadow-sm backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-2.5 sm:px-4">
         <Link href="/" className="flex min-w-0 flex-1 items-center gap-2.5 py-1 lg:flex-none">
           <Image
@@ -64,21 +64,24 @@ export function SiteHeader({ showroom }: { showroom: Showroom }) {
           <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
         </button>
       </div>
-      {open ? (
-        <nav id="mobile-nav" className="border-t border-border px-3 py-2 lg:hidden" aria-label="Primary">
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              aria-current={isCurrent(pathname, link.href) ? "page" : undefined}
-              className={`flex h-11 items-center rounded-lg px-3 text-sm ${isCurrent(pathname, link.href) ? "bg-secondary font-medium text-primary" : ""}`}
-              onClick={() => setOpen(false)}
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-      ) : null}
+      <nav
+        id="mobile-nav"
+        hidden={!open}
+        className="border-t border-border px-3 py-2 lg:hidden"
+        aria-label="Primary"
+      >
+        {links.map((link) => (
+          <Link
+            key={link.href}
+            href={link.href}
+            aria-current={isCurrent(pathname, link.href) ? "page" : undefined}
+            className={`flex h-11 items-center rounded-lg px-3 text-sm ${isCurrent(pathname, link.href) ? "bg-secondary font-medium text-primary" : ""}`}
+            onClick={() => setOpen(false)}
+          >
+            {link.label}
+          </Link>
+        ))}
+      </nav>
     </header>
   );
 }
