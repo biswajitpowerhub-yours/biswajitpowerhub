@@ -3,6 +3,7 @@ import Form from "next/form";
 import Link from "next/link";
 import { PageShell } from "@/components/public/page-shell";
 import { ModelGrid } from "@/components/public/scooter-card";
+import { CatalogueSkeleton } from "@/components/public/catalogue-skeleton";
 import { SiteFrame } from "@/components/public/site-frame";
 import {
   filterCatalogue,
@@ -27,7 +28,7 @@ export default async function ScootersPage({
   const site = await getPublicSite();
   return (
     <SiteFrame showroom={site.showroom}>
-      <Suspense fallback={<p className="px-3 py-6 text-sm text-muted-foreground sm:px-4">Loading models…</p>}>
+      <Suspense fallback={<CatalogueSkeleton />}>
         <Catalogue site={site} searchParams={searchParams} />
       </Suspense>
     </SiteFrame>

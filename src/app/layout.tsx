@@ -1,24 +1,24 @@
 import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
-import { emptyPublicSite, getPublicSite } from "@/features/catalogue/public";
+import { emptyShowroom, getPublicShowroom } from "@/features/catalogue/public";
 import { BRAND_BLUE, BRAND_RED, CONTACT_GREEN, themeColor } from "@/features/showroom/content";
 import { getSiteUrl } from "@/lib/format";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
-  let site = emptyPublicSite();
+  let showroom = emptyShowroom();
   try {
-    site = await getPublicSite();
+    showroom = await getPublicShowroom();
   } catch {
-    site = emptyPublicSite();
+    showroom = emptyShowroom();
   }
-  const title = site.showroom.metaTitle || site.showroom.name;
-  const description = site.showroom.metaDescription || undefined;
+  const title = showroom.metaTitle || showroom.name;
+  const description = showroom.metaDescription || undefined;
   return {
     metadataBase: new URL(getSiteUrl()),
     title: {
       default: title,
-      template: `%s · ${site.showroom.name}`,
+      template: `%s · ${showroom.name}`,
     },
     description,
     openGraph: {
@@ -38,7 +38,7 @@ export default async function RootLayout({
   let contact = CONTACT_GREEN;
   let brand = BRAND_RED;
   try {
-    const showroom = (await getPublicSite()).showroom;
+    const showroom = await getPublicShowroom();
     accent = themeColor(showroom.accentColor, BRAND_BLUE);
     contact = themeColor(showroom.profile.contactColor, CONTACT_GREEN);
     brand = themeColor(showroom.profile.secondaryColor, BRAND_RED);

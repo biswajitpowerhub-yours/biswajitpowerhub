@@ -10,23 +10,27 @@ export function ContactActions({
   showroom,
   className,
   tone = "default",
+  compact = false,
+  showDirections = true,
 }: {
   showroom: Showroom;
   className?: string;
   tone?: "default" | "onDark";
+  compact?: boolean;
+  showDirections?: boolean;
 }) {
   const phone = showroom.phones[0];
   const call = phone ? telHref(phone.number) : null;
   const whatsapp = showroom.whatsapp ? whatsAppHref(showroom.whatsapp) : null;
-  const directions = showroom.mapsUrl;
+  const directions = showDirections ? showroom.mapsUrl : null;
   if (!call && !whatsapp && !directions) return null;
 
   const onDark = tone === "onDark";
 
   return (
-    <div className={cn("flex flex-col gap-2 sm:flex-row sm:flex-wrap", className)}>
+    <div className={cn(compact ? "flex flex-row gap-2" : "flex flex-col gap-2 sm:flex-row sm:flex-wrap", className)}>
       {call ? (
-        <a className={cn(itemClass, onDark ? "bg-white text-primary" : "bg-primary text-primary-foreground")} href={call}>
+        <a className={cn(itemClass, compact && "min-w-0 flex-1 px-2", onDark ? "bg-white text-primary" : "bg-primary text-primary-foreground")} href={call}>
           <Phone className="size-4" aria-hidden />
           Call
         </a>
@@ -35,6 +39,7 @@ export function ContactActions({
         <a
           className={cn(
             itemClass,
+            compact && "min-w-0 flex-1 px-2",
             onDark ? "border border-white/70 text-white" : "border border-primary bg-white text-primary",
           )}
           href={whatsapp}

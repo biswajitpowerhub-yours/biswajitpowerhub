@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageShell } from "@/components/public/page-shell";
 import { FinanceSection } from "@/components/public/showroom-profile";
 import { SiteFrame } from "@/components/public/site-frame";
-import { getPublicSite } from "@/features/catalogue/public";
+import { getPublicShowroom } from "@/features/catalogue/public";
 
 export const metadata: Metadata = {
   title: "Finance",
@@ -10,11 +10,11 @@ export const metadata: Metadata = {
 };
 
 export default async function FinancePage() {
-  const site = await getPublicSite();
+  const showroom = await getPublicShowroom();
   return (
-    <SiteFrame showroom={site.showroom}>
+    <SiteFrame showroom={showroom}>
       <PageShell title="Finance facilities" lede="EMI options and help with the paperwork.">
-        <FinanceSection showroom={site.showroom} page />
+        <FinanceSection showroom={showroom} page />
       </PageShell>
     </SiteFrame>
   );

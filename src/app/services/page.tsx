@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageShell } from "@/components/public/page-shell";
 import { ServicesSection } from "@/components/public/showroom-profile";
 import { SiteFrame } from "@/components/public/site-frame";
-import { getPublicSite } from "@/features/catalogue/public";
+import { getPublicShowroom } from "@/features/catalogue/public";
 
 export const metadata: Metadata = {
   title: "Services",
@@ -10,15 +10,15 @@ export const metadata: Metadata = {
 };
 
 export default async function ServicesPage() {
-  const site = await getPublicSite();
+  const showroom = await getPublicShowroom();
   return (
-    <SiteFrame showroom={site.showroom}>
+    <SiteFrame showroom={showroom}>
       <PageShell
         title="Products and services"
         lede="Electric scooters, batteries, spare parts, servicing and repairs."
         wide
       >
-        <ServicesSection showroom={site.showroom} page />
+        <ServicesSection showroom={showroom} page />
       </PageShell>
     </SiteFrame>
   );
