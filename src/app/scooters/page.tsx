@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Form from "next/form";
+import Link from "next/link";
 import { PageShell } from "@/components/public/page-shell";
 import { ModelGrid } from "@/components/public/scooter-card";
 import { SiteFrame } from "@/components/public/site-frame";
@@ -80,9 +81,9 @@ async function Catalogue({
         </Form>
       ) : null}
       {filtered ? (
-        <a className="mt-3 inline-flex h-11 items-center text-sm" href="/scooters">
+        <Link className="mt-3 inline-flex h-11 items-center text-sm" href="/scooters">
           Clear filters
-        </a>
+        </Link>
       ) : null}
       <div className="mt-6">
         {visible.length > 0 ? (
