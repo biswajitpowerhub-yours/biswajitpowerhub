@@ -9,29 +9,29 @@ export function ShowroomHero({ showroom }: { showroom: Showroom }) {
   const eyebrow = [showroom.profile.category, place].filter(Boolean).join(" · ");
 
   return (
-    <section className="brand-gradient text-white">
-      <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-12 sm:px-6 md:py-20 lg:grid-cols-[1.3fr_0.7fr]">
-        <div>
-          {eyebrow ? <p className="text-sm font-medium tracking-wide text-white/70">{eyebrow}</p> : null}
-          <h1 className="mt-3 max-w-xl text-4xl font-semibold tracking-tight text-balance md:text-5xl">
+    <section className="border-b border-border bg-secondary/45">
+      <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-12 sm:px-6 md:py-16 lg:grid-cols-[1fr_auto] lg:gap-16">
+        <div className="max-w-3xl">
+          {eyebrow ? <p className="text-sm font-semibold tracking-wide text-primary">{eyebrow}</p> : null}
+          <h1 className="mt-3 max-w-3xl text-4xl font-semibold leading-tight tracking-tight text-balance sm:text-5xl md:text-6xl">
             {showroom.tagline || showroom.name}
           </h1>
           {showroom.profile.philosophy ? (
-            <p className="mt-4 max-w-lg text-lg leading-8 text-white/80">{showroom.profile.philosophy}</p>
+            <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">{showroom.profile.philosophy}</p>
           ) : null}
-          <ContactActions showroom={showroom} tone="onDark" className="mt-8" />
+          <ContactActions showroom={showroom} className="mt-7" />
         </div>
-        <aside className="rounded-2xl bg-white p-6 text-foreground shadow-xl shadow-black/10 ring-1 ring-white/15">
-          <p className="text-sm font-medium text-primary">Visit the showroom</p>
-          <p className="mt-2 text-xl font-semibold tracking-tight">{showroom.name}</p>
+        <aside className="max-w-sm border-l-2 border-primary pl-5 lg:w-72">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Visit us</p>
+          <p className="mt-2 text-lg font-semibold tracking-tight">{showroom.name}</p>
           {showroom.address ? (
-            <p className="mt-3 flex gap-2 text-sm leading-6 text-muted-foreground">
+            <p className="mt-2 flex gap-2 text-sm leading-6 text-muted-foreground">
               <MapPin className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
               <span>{showroom.address}</span>
             </p>
           ) : null}
           {hours ? (
-            <p className="mt-3 flex gap-2 text-sm text-muted-foreground">
+            <p className="mt-2 flex gap-2 text-sm text-muted-foreground">
               <Clock className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
               <span>
                 {hours.label}, {hours.hours}
@@ -40,7 +40,7 @@ export function ShowroomHero({ showroom }: { showroom: Showroom }) {
           ) : null}
           {showroom.mapsUrl ? (
             <a
-              className="mt-5 inline-flex h-11 items-center text-sm font-medium text-primary"
+              className="mt-3 inline-flex h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline"
               href={showroom.mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
