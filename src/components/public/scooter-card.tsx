@@ -11,7 +11,7 @@ export function ScooterCard({
   priority?: boolean;
 }) {
   return (
-    <article className="h-full overflow-hidden rounded-2xl border border-border bg-white transition-colors hover:border-primary">
+    <article className="h-full overflow-hidden rounded-2xl border border-border bg-white transition duration-200 ease-out hover:-translate-y-0.5 hover:border-primary hover:shadow-lg focus-within:border-primary focus-within:shadow-lg motion-reduce:transform-none">
       <Link href={`/scooters/${model.slug}`} className="group flex h-full flex-col">
         <span className="relative block aspect-[4/3] bg-muted">
           {model.image ? (

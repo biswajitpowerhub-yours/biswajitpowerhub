@@ -134,10 +134,50 @@
   html {
     @apply font-sans;
     overflow-x: clip;
+    scroll-behavior: smooth;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    color: var(--foreground);
+    background: color-mix(in oklch, var(--primary), white 82%);
+  }
+
+  a,
+  button {
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease;
   }
 }
 
+.brand-gradient {
+  background-color: color-mix(in oklch, var(--primary), black 36%);
+  background-image:
+    radial-gradient(
+      ellipse at 90% 6%,
+      color-mix(in oklch, var(--primary), white 32%) 0%,
+      transparent 40%
+    ),
+    linear-gradient(
+      135deg,
+      color-mix(in oklch, var(--primary), black 42%),
+      color-mix(in oklch, var(--primary), black 24%)
+    );
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
   *,
   *::before,
   *::after {

@@ -9,7 +9,7 @@ export function ShowroomHero({ showroom }: { showroom: Showroom }) {
   const eyebrow = [showroom.profile.category, place].filter(Boolean).join(" · ");
 
   return (
-    <section className="bg-[color-mix(in_oklch,var(--primary),black_34%)] text-white">
+    <section className="brand-gradient text-white">
       <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-12 sm:px-6 md:py-20 lg:grid-cols-[1.3fr_0.7fr]">
         <div>
           {eyebrow ? <p className="text-sm font-medium tracking-wide text-white/70">{eyebrow}</p> : null}
@@ -21,7 +21,7 @@ export function ShowroomHero({ showroom }: { showroom: Showroom }) {
           ) : null}
           <ContactActions showroom={showroom} tone="onDark" className="mt-8" />
         </div>
-        <aside className="rounded-2xl bg-white p-6 text-foreground">
+        <aside className="rounded-2xl bg-white p-6 text-foreground shadow-xl shadow-black/10 ring-1 ring-white/15">
           <p className="text-sm font-medium text-primary">Visit the showroom</p>
           <p className="mt-2 text-xl font-semibold tracking-tight">{showroom.name}</p>
           {showroom.address ? (

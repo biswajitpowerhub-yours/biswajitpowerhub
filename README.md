@@ -1,6 +1,6 @@
 # Biswajit Power Hub
 
-Electric Scooty showroom website. The public catalogue, prices, offers, advertisements and contact details are edited in the admin panel and stored in Supabase. Nothing on the public site is hardcoded in the pages.
+A configurable electric scooter showroom website with a public catalogue and a protected admin panel. Catalogue content, prices, offers, advertisements, showroom details, and media are managed through Supabase.
 
 ## Stack
 
@@ -8,45 +8,61 @@ Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui, Supabase Auth, Postgres
 
 ## Local setup
 
+Use Node.js 22 LTS.
+
 1. Create a Supabase project.
-2. Open the SQL editor and run `supabase/migrations/20261207120000_init.sql`, then `supabase/migrations/20261207143000_showroom_profile.sql`. The second file stores the official showroom profile. It does not overwrite contact details you have already saved.
-3. In Authentication → Providers → Email, turn off public sign-ups.
-4. Create one admin user in Authentication → Users.
-5. Copy that user's UUID and run:
+2. Run the SQL files in `supabase/migrations` in filename order.
+3. In Supabase Authentication → Providers → Email, turn off public sign-ups.
+4. Create an admin user in Authentication → Users, copy the user UUID, and add it to the admin allowlist:
 
-```sql
-insert into public.admin_users (user_id)
-values ('00000000-0000-0000-0000-000000000000');
-```
+   ```sql
+   insert into public.admin_users (user_id)
+   values ('00000000-0000-0000-0000-000000000000');
+   ```
 
-6. Copy `.env.example` to `.env.local` and fill in the project URL and anon key. Do not put the service role key in the app.
-7. Install and start:
+5. Copy `.env.example` to `.env.local` and replace the placeholders. Never put a Supabase service-role key in this app.
+6. Install dependencies and start the site:
 
-```bash
-npm install
-npm run dev
-```
+   ```bash
+   npm ci
+   npm run dev
+   ```
 
-Open `/admin/login`, then add showroom details, batteries, models, variants, offers and advertisements. Published models appear on the site after you save. No redeploy is required.
+7. Open `/admin/login`, then add batteries, models, variants, offers, and showroom details. A model appears publicly after it has an active variant and is published.
 
-## Pricing
+## Environment variables
 
-Selling prices live on each model–battery variant. Offers never change that stored price.
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public anon key; database access is constrained by RLS |
+| `NEXT_PUBLIC_SITE_URL` | Canonical origin for metadata and the sitemap; set this to the production domain in Vercel |
 
-An offer can be a fixed amount or a percentage, and it can apply to every model, selected models, or selected variants. It is used only when it is enabled and the current time is inside its start and end dates. Empty dates mean “no start limit” or “no end limit”.
+Keep `.env.local` and deployment secrets out of Git. The anon key is designed for client use; never use or expose a service-role key here.
 
-If more than one offer matches, the customer sees the single largest saving. Discounts are not added together. Percentage savings are rounded to the nearest rupee.
+## Offers and pricing
 
-The calculation is in `src/lib/pricing.ts`. Public pages cache that result for about a minute, and every admin save expires the cache immediately. A scheduled offer therefore drops off within a minute of its end time, even if nobody edits the site.
+Selling prices belong to model–battery variants. Offers can be fixed amount or percentage discounts and can apply globally, to selected models, or to selected variants. When several offers apply, customers see the single largest saving. Discounts do not stack, and the stored selling price is never changed.
 
-## Deployment
+Offer data and its scope are saved in one database transaction. If the offer or any selected model/variant cannot be saved, the whole operation rolls back.
 
-Deploy to Vercel. Set the same environment variables there, plus `NEXT_PUBLIC_SITE_URL` to the production address. The anon key is public by design. Row Level Security only lets visitors read published content, and only rows in `admin_users` can change it.
+Public catalogue data is cached for about one minute. Admin changes invalidate that cache immediately; a scheduled offer also expires from the public catalogue within one minute of its end time.
+
+## Production checklist
+
+- Run all migrations in order before deploying a new version.
+- Disable public sign-ups and provision admin users explicitly.
+- Set `NEXT_PUBLIC_SITE_URL` to the canonical production domain.
+- Confirm Supabase Row Level Security is enabled and keep the service-role key out of this repository.
+- Review the catalogue, prices, contact links, and legal text before publishing.
 
 ## Checks
 
 ```bash
+npm ci
+npm run lint
 npm run typecheck
 npm run test:pricing
+npm run test:format
 npm run build
 ```
