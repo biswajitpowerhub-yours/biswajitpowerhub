@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { BatteryForm } from "@/components/admin/battery-form";
 import { AdminHeader, SavedNotice } from "@/components/admin/ui";
-import { getAdminBattery, listAdminBatteries } from "@/features/admin/queries";
+import { getAdminBattery, listBatteryChemistries } from "@/features/admin/queries";
 
 export const metadata = { title: "Edit battery" };
 
@@ -13,9 +13,8 @@ export default async function EditBatteryPage({
   searchParams: Promise<{ saved?: string }>;
 }) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
-  const [battery, batteries] = await Promise.all([getAdminBattery(id), listAdminBatteries()]);
+  const [battery, chemistries] = await Promise.all([getAdminBattery(id), listBatteryChemistries()]);
   if (!battery) notFound();
-  const chemistries = [...new Set(batteries.map((item) => item.chemistry))];
 
   return (
     <section>

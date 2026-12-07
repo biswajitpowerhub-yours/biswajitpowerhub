@@ -163,8 +163,31 @@ export async function listAdminBatteries() {
 }
 
 export async function getAdminBattery(id: string): Promise<AdminBattery | null> {
-  const batteries = await listAdminBatteries();
-  return batteries.find((battery) => battery.id === id) ?? null;
+  const supabase = await client();
+  const { data, error } = await supabase
+    .from("batteries")
+    .select("id, brand, name, chemistry, voltage, capacity_ah, warranty, status")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error("Could not load this battery.");
+  if (!data) return null;
+  return {
+    id: data.id,
+    brand: data.brand,
+    name: data.name,
+    chemistry: data.chemistry,
+    voltage: asNumber(data.voltage) ?? 0,
+    capacityAh: asNumber(data.capacity_ah) ?? 0,
+    warranty: data.warranty,
+    status: data.status === "archived" ? "archived" : "active",
+  };
+}
+
+export async function listBatteryChemistries(): Promise<string[]> {
+  const supabase = await client();
+  const { data, error } = await supabase.from("batteries").select("chemistry");
+  if (error) throw new Error("Could not load battery types.");
+  return [...new Set((data ?? []).map((row) => row.chemistry).filter(Boolean))];
 }
 
 export async function listAdminVariants(): Promise<AdminVariant[]> {
@@ -223,8 +246,29 @@ export async function listAdminVariants(): Promise<AdminVariant[]> {
 }
 
 export async function getAdminVariant(id: string) {
-  const variants = await listAdminVariants();
-  return variants.find((variant) => variant.id === id) ?? null;
+  const supabase = await client();
+  const { data: row, error } = await supabase
+    .from("variants")
+    .select(`id, scooter_id, battery_id, selling_price, range_km, charging_time, availability, display_order, status, scooters (name), batteries (brand, name)`)
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error("Could not load this variant.");
+  if (!row) return null;
+  const scooter = Array.isArray(row.scooters) ? row.scooters[0] : row.scooters;
+  const battery = Array.isArray(row.batteries) ? row.batteries[0] : row.batteries;
+  return {
+    id: row.id,
+    scooterId: row.scooter_id,
+    batteryId: row.battery_id,
+    sellingPrice: asNumber(row.selling_price) ?? 0,
+    rangeKm: asNumber(row.range_km),
+    chargingTime: row.charging_time ?? "",
+    availability: availabilityOf(row.availability),
+    displayOrder: row.display_order,
+    status: row.status === "archived" ? "archived" as const : "active" as const,
+    scooterName: scooter?.name ?? "Model",
+    batteryLabel: battery ? `${battery.brand} ${battery.name}` : "Battery",
+  };
 }
 
 export async function listAdminOffers(): Promise<AdminOffer[]> {
@@ -252,8 +296,26 @@ export async function listAdminOffers(): Promise<AdminOffer[]> {
 }
 
 export async function getAdminOffer(id: string) {
-  const offers = await listAdminOffers();
-  return offers.find((offer) => offer.id === id) ?? null;
+  const supabase = await client();
+  const { data, error } = await supabase
+    .from("offers")
+    .select("id, name, discount_type, discount_value, scope, starts_at, ends_at, is_enabled, offer_scooters (scooter_id), offer_variants (variant_id)")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error("Could not load this offer.");
+  if (!data) return null;
+  return {
+    id: data.id,
+    name: data.name,
+    discountType: data.discount_type,
+    discountValue: asNumber(data.discount_value) ?? 0,
+    scope: data.scope,
+    scooterIds: (data.offer_scooters ?? []).map((item) => item.scooter_id),
+    variantIds: (data.offer_variants ?? []).map((item) => item.variant_id),
+    startsAt: data.starts_at,
+    endsAt: data.ends_at,
+    isEnabled: data.is_enabled,
+  };
 }
 
 export async function listAdminAdvertisements(): Promise<AdminAdvertisement[]> {
@@ -279,8 +341,27 @@ export async function listAdminAdvertisements(): Promise<AdminAdvertisement[]> {
 }
 
 export async function getAdminAdvertisement(id: string) {
-  const ads = await listAdminAdvertisements();
-  return ads.find((ad) => ad.id === id) ?? null;
+  const supabase = await client();
+  const { data, error } = await supabase
+    .from("advertisements")
+    .select("id, title, link_url, desktop_path, mobile_path, display_order, starts_at, ends_at, is_enabled")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error("Could not load this advertisement.");
+  if (!data) return null;
+  return {
+    id: data.id,
+    title: data.title,
+    linkUrl: data.link_url,
+    desktopPath: data.desktop_path,
+    mobilePath: data.mobile_path,
+    desktopUrl: mediaUrl(data.desktop_path),
+    mobileUrl: mediaUrl(data.mobile_path),
+    displayOrder: data.display_order,
+    startsAt: data.starts_at,
+    endsAt: data.ends_at,
+    isEnabled: data.is_enabled,
+  };
 }
 
 export async function getAdminSettings(): Promise<SettingsInput & { logoUrl: string | null }> {
@@ -346,11 +427,16 @@ export async function listBatteryOptions(): Promise<AdminOption[]> {
 }
 
 export async function listVariantOptions(): Promise<AdminOption[]> {
-  const variants = await listAdminVariants();
-  return variants
-    .filter((variant) => variant.status === "active")
-    .map((variant) => ({
-      id: variant.id,
-      label: `${variant.scooterName} · ${variant.batteryLabel}`,
-    }));
+  const supabase = await client();
+  const { data, error } = await supabase
+    .from("variants")
+    .select("id, scooters (name), batteries (brand, name)")
+    .eq("status", "active")
+    .order("display_order", { ascending: true });
+  if (error) throw new Error("Could not load variants.");
+  return (data ?? []).map((row) => {
+    const scooter = Array.isArray(row.scooters) ? row.scooters[0] : row.scooters;
+    const battery = Array.isArray(row.batteries) ? row.batteries[0] : row.batteries;
+    return { id: row.id, label: `${scooter?.name ?? "Model"} · ${battery ? `${battery.brand} ${battery.name}` : "Battery"}` };
+  });
 }
