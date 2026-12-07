@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { connection } from "next/server";
+import { cacheLife } from "next/cache";
+import { Suspense } from "react";
+import Image from "next/image";
 import { SiteHeader } from "@/components/public/site-header";
 import type { Showroom } from "@/features/catalogue/public";
 
@@ -13,6 +15,12 @@ const footerLinks = [
   { href: "/contact", label: "Contact" },
   { href: "/terms", label: "Terms" },
 ];
+
+async function getCurrentYear() {
+  "use cache";
+  cacheLife("hours");
+  return new Date().getFullYear();
+}
 
 export function Footer({ showroom, year }: { showroom: Showroom; year: number }) {
   return (
@@ -81,15 +89,29 @@ export async function SiteFrame({
   showroom: Showroom;
   children: React.ReactNode;
 }) {
-  await connection();
-  const year = new Date().getFullYear();
+  const year = await getCurrentYear();
   return (
     <>
-      <SiteHeader showroom={showroom} />
+      <Suspense fallback={<HeaderFallback showroom={showroom} />}>
+        <SiteHeader showroom={showroom} />
+      </Suspense>
       <main id="content" className="flex-1">
         {children}
       </main>
       <Footer showroom={showroom} year={year} />
     </>
+  );
+}
+
+function HeaderFallback({ showroom }: { showroom: Showroom }) {
+  return (
+    <header className="sticky top-0 z-30 border-b border-border bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur">
+      <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-2.5 sm:px-4">
+        <Link href="/" className="flex min-w-0 flex-1 items-center gap-2.5 py-1">
+          <Image src={showroom.logoUrl ?? "/brand/logo.png"} alt="" width={78} height={32} className="h-9 w-auto shrink-0" />
+          <span className="truncate text-sm font-semibold tracking-tight sm:text-base">{showroom.name}</span>
+        </Link>
+      </div>
+    </header>
   );
 }
