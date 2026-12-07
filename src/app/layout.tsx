@@ -1,16 +1,9 @@
 import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
-import { Inter } from "next/font/google";
 import { emptyPublicSite, getPublicSite } from "@/features/catalogue/public";
 import { BRAND_BLUE, BRAND_RED, CONTACT_GREEN, themeColor } from "@/features/showroom/content";
 import { getSiteUrl } from "@/lib/format";
 import "./globals.css";
-
-const inter = Inter({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-inter",
-});
 
 export async function generateMetadata(): Promise<Metadata> {
   let site = emptyPublicSite();
@@ -58,7 +51,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} h-full antialiased`}
+      className="h-full antialiased"
       style={
         {
           "--primary": accent,
