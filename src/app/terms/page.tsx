@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageShell } from "@/components/public/page-shell";
 import { SiteFrame } from "@/components/public/site-frame";
-import { getPublicSite } from "@/features/catalogue/public";
+import { getPublicShowroom } from "@/features/catalogue/public";
 import { TERMS_VERSION, termsAcknowledgment, termsSections } from "@/features/showroom/terms";
 
 export const metadata: Metadata = {
@@ -10,11 +10,11 @@ export const metadata: Metadata = {
 };
 
 export default async function TermsPage() {
-  const site = await getPublicSite();
+  const showroom = await getPublicShowroom();
 
   return (
-    <SiteFrame showroom={site.showroom}>
-      <PageShell title="Terms and conditions" lede={`${site.showroom.name} · ${TERMS_VERSION}`}>
+    <SiteFrame showroom={showroom}>
+      <PageShell title="Terms and conditions" lede={`${showroom.name} · ${TERMS_VERSION}`}>
       <article>
         {termsSections.map((section) => (
           <section key={section.titleEn} className="mt-8 border-t border-border pt-6">

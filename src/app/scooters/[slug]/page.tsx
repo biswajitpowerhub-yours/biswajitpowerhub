@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import Link from "next/link";
 import { Gallery } from "@/components/public/gallery";
+import { ProductSkeleton } from "@/components/public/catalogue-skeleton";
 import { WarrantySection } from "@/components/public/showroom-profile";
 import { SiteFrame } from "@/components/public/site-frame";
 import { VariantPicker } from "@/components/public/variant-picker";
@@ -38,7 +39,7 @@ export default async function ScooterPage({ params }: { params: Promise<Params> 
   const site = await getPublicSite();
   return (
     <SiteFrame showroom={site.showroom}>
-      <Suspense fallback={<p className="px-3 py-6 text-sm text-muted-foreground sm:px-4">Loading model…</p>}>
+      <Suspense fallback={<ProductSkeleton />}>
         <Scooter site={site} params={params} />
       </Suspense>
     </SiteFrame>

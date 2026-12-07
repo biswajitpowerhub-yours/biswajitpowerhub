@@ -2,20 +2,19 @@ import type { Metadata } from "next";
 import { ContactActions } from "@/components/public/contact-actions";
 import { PageShell } from "@/components/public/page-shell";
 import { SiteFrame } from "@/components/public/site-frame";
-import { getPublicSite } from "@/features/catalogue/public";
+import { getPublicShowroom } from "@/features/catalogue/public";
 import { getSiteUrl, jsonLd, telHref } from "@/lib/format";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const site = await getPublicSite();
+  const showroom = await getPublicShowroom();
   return {
     title: "Contact",
-    description: `Visit ${site.showroom.name}. Address, phone numbers and opening hours.`,
+    description: `Visit ${showroom.name}. Address, phone numbers and opening hours.`,
   };
 }
 
 export default async function ContactPage() {
-  const site = await getPublicSite();
-  const { showroom } = site;
+  const showroom = await getPublicShowroom();
   const hasDetails = Boolean(
     showroom.address ||
       showroom.phones.length ||

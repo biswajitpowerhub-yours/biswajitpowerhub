@@ -28,10 +28,12 @@ export function VariantPicker({
 
   return (
     <div className="mt-6">
-      <Price quote={selected.price} prominent />
-      {selected.price.offerName ? (
-        <p className="mt-2 text-sm text-primary">{selected.price.offerName}</p>
-      ) : null}
+      <div aria-live="polite" aria-atomic="true">
+        <Price quote={selected.price} prominent />
+        {selected.price.offerName ? (
+          <p className="mt-2 text-sm text-primary">{selected.price.offerName}</p>
+        ) : null}
+      </div>
       <fieldset className="mt-6">
         <legend className="text-sm font-medium">Battery</legend>
         <div className="mt-2 border-t border-border">
@@ -72,9 +74,11 @@ export function VariantPicker({
       <div className="mt-6 hidden md:block">
         <ContactActions showroom={showroom} />
       </div>
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-white px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
-        <ContactActions showroom={showroom} />
-      </div>
+      {showroom.phones.length > 0 || showroom.whatsapp ? (
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-white px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-6px_24px_rgba(18,38,44,0.08)] md:hidden">
+          <ContactActions showroom={showroom} compact showDirections={false} />
+        </div>
+      ) : null}
     </div>
   );
 }

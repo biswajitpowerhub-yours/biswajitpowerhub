@@ -101,6 +101,18 @@ export function emptyPublicSite(): PublicSite {
   };
 }
 
+export async function getPublicShowroom(): Promise<Showroom> {
+  "use cache";
+  cacheLife("catalogue");
+  cacheTag("showroom");
+
+  const supabase = createPublicClient();
+  if (!supabase) return emptyShowroom();
+  const { data, error } = await supabase.from("showroom_settings").select("*").eq("id", 1).maybeSingle();
+  if (error) throw new Error("Could not load showroom details.");
+  return mapShowroom(data);
+}
+
 type BatteryRow = {
   id: string;
   brand: string;

@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { PageShell } from "@/components/public/page-shell";
 import { SiteFrame } from "@/components/public/site-frame";
-import { emptyShowroom, getPublicSite } from "@/features/catalogue/public";
+import { emptyShowroom, getPublicShowroom } from "@/features/catalogue/public";
 
 export default async function NotFound() {
   let showroom = emptyShowroom();
   try {
-    showroom = (await getPublicSite()).showroom;
+    showroom = await getPublicShowroom();
   } catch {
     showroom = emptyShowroom();
   }
