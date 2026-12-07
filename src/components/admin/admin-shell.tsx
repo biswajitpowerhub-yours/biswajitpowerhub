@@ -70,7 +70,26 @@ export function AdminShell({
             <span>{links.find((link) => active(pathname, link.href))?.label ?? "Navigation"}</span>
             <span className="text-muted-foreground">Menu</span>
           </summary>
-          <Nav pathname={pathname} />
+          <nav className="grid gap-1 px-3 pb-3" aria-label="Admin mobile">
+            {links.map(({ icon: Icon, ...link }) => {
+              const current = active(pathname, link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={(event) => {
+                    const details = event.currentTarget.closest("details");
+                    if (details) details.open = false;
+                  }}
+                  className={`flex min-h-12 items-center gap-3 rounded-lg px-3 text-base ${current ? "bg-primary/10 font-semibold text-primary" : "text-foreground/75 hover:bg-muted hover:text-foreground"}`}
+                  aria-current={current ? "page" : undefined}
+                >
+                  <Icon className="size-5 shrink-0" aria-hidden />
+                  <span>{link.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
         </details>
         <div className="hidden border-t border-border p-4 md:fixed md:inset-x-0 md:bottom-0 md:block md:w-[248px] md:bg-white">
           <p className="truncate text-xs text-muted-foreground" title={email}>{email}</p>
